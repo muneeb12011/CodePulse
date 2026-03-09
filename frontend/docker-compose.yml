@@ -1,0 +1,27 @@
+version: "3.9"
+
+services:
+  backend:
+    build: ./backend
+    container_name: codepulse-api
+    restart: unless-stopped
+    environment:
+      - SECRET_KEY=${SECRET_KEY:-change-this-in-production}
+      - DB_PATH=/data/codepulse.db
+      - ALLOWED_ORIGINS=${ALLOWED_ORIGINS:-http://localhost}
+    volumes:
+      - db_data:/data        # SQLite persists across restarts
+    ports:
+      - "8000:8000"
+
+  frontend:
+    build: ./frontend
+    container_name: codepulse-web
+    restart: unless-stopped
+    ports:
+      - "80:80"
+    depends_on:
+      - backend
+
+volumes:
+  db_data:
